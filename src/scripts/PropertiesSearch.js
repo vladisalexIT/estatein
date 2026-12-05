@@ -259,11 +259,17 @@ class PropertiesSearch {
     this.setFormValues(url.searchParams)
   }
 
-  getFormUrl() {
+    getFormUrl() {
+    const baseUrl = import.meta.env.BASE_URL;
+
     const url = new URL(
       this.formElement.action || window.location.href,
       window.location.origin
     )
+
+    if (baseUrl !== '/' && !url.pathname.startsWith(baseUrl)) {
+      url.pathname = baseUrl + (url.pathname.replace(/^\//, ''));
+    }
 
     const params = new URLSearchParams()
 
