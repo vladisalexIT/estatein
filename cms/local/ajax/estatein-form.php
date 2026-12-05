@@ -224,14 +224,21 @@ try {
     try {
         $to = (string)($config['requests_email_to'] ?? '');
         $from = (string)($config['requests_email_from'] ?? '');
-        if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !filter_var($from, FILTER_VALIDATE_EMAIL)
-            || preg_match('/[\r\n]/', $to . $from)) {
+        if (
+            !filter_var($to, FILTER_VALIDATE_EMAIL) || !filter_var($from, FILTER_VALIDATE_EMAIL)
+            || preg_match('/[\r\n]/', $to . $from)
+        ) {
             throw new RuntimeException('Configure requests_email_to and an authorized requests_email_from.');
         }
-        $eventId = CEvent::Send('ESTATEIN_REQUEST', (string)($config['mail_site_id'] ?? SITE_ID), [
-            'EMAIL_TO'=>$to, 'EMAIL_FROM'=>$from, 'REPLY_TO'=>$data['email'],
-            'FORM_TITLE'=>$titles[$type], 'FORM_TYPE'=>$type, 'REQUEST_ID'=>(string)$id,
-            'REQUEST_BODY'=>implode("\n\n", $lines),
+        $eventId = CEvent::SendImmediate('ESTATEIN_REQUEST', 's1', [
+            'EMAIL_TO' => $to,
+            'EMAIL_FROM' => $from,
+            'REPLY_TO' => $data['email'],
+            'FORM_TITLE' => $titles[$type],
+            'FORM_TYPE' => $type,
+            'REQUEST_ID' => (string)$id,
+            'REQUEST_BODY' => implode("\n\n", $lines),
+            'REQUEST_TEXT' => implode("\n\n", $lines), // чтобы работал любой из двух макросов
         ], 'N');
         $mailQueued = (int)$eventId > 0;
         if (!$mailQueued) throw new RuntimeException('Mail event was not queued.');
@@ -246,4 +253,3 @@ try {
     }
     estateinRespond(500, ['success' => false, 'message' => 'Unable to process your request. Please try again later.']);
 }
-
